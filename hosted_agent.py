@@ -273,12 +273,16 @@ def answer(query: str) -> dict:
     started = time.perf_counter()
     q = query.lower()
 
-    if any(word in q for word in ("help", "what can you", "menu")):
+    if any(word in q for word in ("help", "what can you", "menu")) or re.match(
+        r"^(hi|hello|hey|halo|hai)\b", q.strip()
+    ):
         text = (
             "I look up live bug bounty programs so you hunt where the money and "
-            "scope actually are. Try: 'highest paying programs', 'programs in "
-            "France', 'banking programs', 'beginner friendly programs', or "
-            "'programs paying over 5000'."
+            "scope actually are. Start with one of these exact prompts: "
+            "'highest paying programs', 'beginner friendly programs', "
+            "'programs in France', 'banking programs', or "
+            "'programs paying over 5000'. You can combine filters, for "
+            "example 'banking programs paying over 5000 in France'."
         )
         return {"text": text, "model": "bountyscout-help", "latency_ms": 1}
 
@@ -353,11 +357,16 @@ def answer(query: str) -> dict:
     if not selected:
         text = (
             f"No live program matches that filter among the {len(programs)} public "
-            "YesWeHack programs I just checked. Try 'highest paying programs' or "
-            "'beginner friendly programs'."
+            "YesWeHack programs I just checked. Remove one filter and try again, "
+            "for example 'highest paying programs', 'beginner friendly programs', "
+            "or 'banking programs'."
         )
     else:
         lines = [header, *[_describe_live(p) for p in selected]]
+        lines.append(
+            "Try next: 'beginner friendly programs', 'banking programs', or "
+            "'programs paying over 5000'."
+        )
         lines.append(
             "Re-check the live brief before testing, stay in scope, and never "
             "pay a deposit to hunt."
